@@ -23,7 +23,7 @@ let t=m.value;if(!t)return;
 chat.innerHTML="You: "+t+"<br>AI: Thinking...";
 m.value="";
 try{
-let r=await fetch("YOUR_AI_SERVER_URL",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t})});
+let r=await fetch("https://cool-disk-8247.rblx-acc-archive.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t})});
 let d=await r.json();chat.innerHTML+="<br>"+d.reply;
 speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply));
 }catch(e){chat.innerHTML="AI connection needed!";}
