@@ -1,37 +1,157 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Optical Assist</title>
+
 <style>
-body{background:#061012;color:white;text-align:center;font:22px Arial;padding:30px}
-input{background:#383838;color:white;padding:18px;border:0;border-radius:30px;width:65%}
-button{background:#59dfc5;border:0;border-radius:30px;padding:20px}
-#chat{margin:30px}
+body {
+  background: #000;
+  color: #9dffcb;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 20px;
+}
+h1 {
+  text-align: center;
+  color: #9dffcb;
+}
+#chat {
+  background: #101010;
+  border: 1px solid #9dffcb;
+  border-radius: 12px;
+  padding: 15px;
+  min-height: 300px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+input {
+  width: 68%;
+  padding: 12px;
+  background: #111;
+  color: white;
+  border: 1px solid #9dffcb;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+button {
+  padding: 12px;
+  background: #9dffcb;
+  color: black;
+  border: none;
+  border-radius: 8px;
+  font-weight: bold;
+}
+#status {
+  text-align: center;
+  color: #888;
+}
 </style>
 </head>
+
 <body>
-<h2>◉ Optical Assist</h2>
-<p>Your AI Assistant</p>
-<div id="chat">Hello! I'm Optical Assist. Talk to me!</div>
-<input id="m" placeholder="Talk to me...">
-<button onclick="send()">➤</button>
-<button onclick="voice()">🎙️</button>
+
+<h1>Optical Assist</h1>
+<p id="status">AI Assistant</p>
+
+<div id="chat">Welcome to Optical Assist!</div>
+
+<input id="message" placeholder="Ask me something..." />
+<button onclick="sendMessage()">Send</button>
+<button onclick="startVoice()">🎤</button>
+
 <script>
-async function send(){
-let t=m.value;if(!t)return;
-chat.innerHTML="You: "+t+"<br>AI: Thinking...";
-m.value="";
-try{
-let r=await fetch("https://cool-disk-8247.rblx-acc-archive.workers.dev",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t})});
-let d=await r.json();chat.innerHTML+="<br>"+d.reply;
-speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply));
-}catch(e){chat.innerHTML="AI connection needed!";}
+const WORKER_URL =
+"https://cool-disk-8247.rblx-acc-archive.workers.dev";
+
+async function sendMessage() {
+  const input = document.getElementById("message");
+  const chat = document.getElementById("chat");
+  const status = document.getElementById("status");
+
+  const t = input.value.trim();
+  if (!t) return;
+
+  chat.innerHTML += "<p><b>You:</b> " + escapeHTML(t) + "</p>";
+  input.value = "";
+  status.textContent = "Thinking...";
+
+  try {
+    const r = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ message: t })
+    });
+
+    const d = await r.json();
+
+    if (!r.ok) {
+      throw new Error(d.reply || "Server error " + r.status);
+    }
+
+    const reply = d.reply || "No AI reply received.";
+
+    chat.innerHTML +=
+      "<p><b>Optical Assist:</b> " + escapeHTML(reply) + "</p>";
+
+    status.textContent = "Connected";
+
+    speechSynthesis.speak(
+      new SpeechSynthesisUtterance(reply)
+    );
+
+  } catch (e) {
+    chat.innerHTML +=
+      "<p><b>Error:</b> " + escapeHTML(e.message) + "</p>";
+
+    status.textContent = "Connection problem";
+  }
 }
-function voice(){
-let s=new webkitSpeechRecognition();
-s.lang="en-US";s.onresult=e=>{m.value=e.results[0][0].transcript;send()};s.start();
+
+function escapeHTML(text) {
+  return String(text).replace(/[&<>"']/g, function(c) {
+    return {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[c];
+  });
+}
+
+function startVoice() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    document.getElementById("status").textContent =
+      "Voice input is not supported on this device.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "en-US";
+
+  recognition.onresult = function(event) {
+    document.getElementById("message").value =
+      event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").textContent =
+      "Microphone error";
+  };
+
+  recognition.start();
 }
 </script>
+
 </body>
 </html>
