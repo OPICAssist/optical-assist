@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optical Assist</title>
+<style>
+body{background:#061012;color:white;text-align:center;font:22px Arial;padding:30px}
+input{background:#383838;color:white;padding:18px;border:0;border-radius:30px;width:65%}
+button{background:#59dfc5;border:0;border-radius:30px;padding:20px}
+#chat{margin:30px}
+</style>
+</head>
+<body>
+<h2>◉ Optical Assist</h2>
+<p>Your AI Assistant</p>
+<div id="chat">Hello! I'm Optical Assist. Talk to me!</div>
+<input id="m" placeholder="Talk to me...">
+<button onclick="send()">➤</button>
+<button onclick="voice()">🎙️</button>
+<script>
+async function send(){
+let t=m.value;if(!t)return;
+chat.innerHTML="You: "+t+"<br>AI: Thinking...";
+m.value="";
+try{
+let r=await fetch("YOUR_AI_SERVER_URL",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:t})});
+let d=await r.json();chat.innerHTML+="<br>"+d.reply;
+speechSynthesis.speak(new SpeechSynthesisUtterance(d.reply));
+}catch(e){chat.innerHTML="AI connection needed!";}
+}
+function voice(){
+let s=new webkitSpeechRecognition();
+s.lang="en-US";s.onresult=e=>{m.value=e.results[0][0].transcript;send()};s.start();
+}
+</script>
+</body>
+</html>
