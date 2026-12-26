@@ -1,157 +1,327 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="color-scheme" content="only dark">
 <title>Optical Assist</title>
-
 <style>
-body {
-  background: #000;
-  color: #9dffcb;
-  font-family: Arial, sans-serif;
-  margin: 0;
-  padding: 20px;
-}
-h1 {
-  text-align: center;
-  color: #9dffcb;
-}
-#chat {
-  background: #101010;
-  border: 1px solid #9dffcb;
-  border-radius: 12px;
-  padding: 15px;
-  min-height: 300px;
-  margin-bottom: 15px;
-  overflow-wrap: anywhere;
-}
-input {
-  width: 68%;
-  padding: 12px;
-  background: #111;
-  color: white;
-  border: 1px solid #9dffcb;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
-button {
-  padding: 12px;
-  background: #9dffcb;
-  color: black;
-  border: none;
-  border-radius: 8px;
-  font-weight: bold;
-}
-#status {
-  text-align: center;
-  color: #888;
-}
+:root{color-scheme:only dark;--surface:#0f0f10;--line:#242427;--muted:#909096;--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font:400 16px/1.6 system-ui,Roboto,sans-serif}
+.app{height:100%;height:100dvh;max-width:720px;margin:auto;display:flex;flex-direction:column;animation:fade .6s ease}
+button,textarea{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer;touch-action:manipulation;transition:transform .2s var(--ease),opacity .2s,background .2s,color .2s}
+button:active{transform:scale(.95);opacity:.75}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:10px;padding:calc(14px + env(safe-area-inset-top)) 16px 10px}
+.orb{display:block;flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff,#d6d6da 38%,#6c6c72 72%,#2b2b2f);animation:breathe 3.6s ease-in-out infinite alternate}
+.title{flex:1;min-width:0}
+h1{font-size:17px;font-weight:800;line-height:1.25;letter-spacing:-.3px}
+#status{font-size:12px;color:var(--muted)}
+.pill{padding:6px 12px;border:1px solid var(--line);border-radius:20px;font-size:13px;font-weight:600}
+.pill[aria-pressed=true]{background:#fff;border-color:#fff;color:#000}
+main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:8px 20px 20px}
+#empty{min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;animation:up .6s var(--ease)}
+#empty .orb{width:112px;height:112px;margin:auto}
+h2{font-size:34px;font-weight:800;line-height:1.15;letter-spacing:-1px;margin:16px 0 18px;max-width:14ch}
+.chip{text-align:left;padding:14px 0;border-top:1px solid var(--line);font-weight:600;font-size:15px}
+.msg{display:flex;flex-direction:column;align-items:flex-start;margin-top:22px;animation:up .4s var(--ease)}
+.msg.user{align-items:flex-end}
+.bubble{max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.user .bubble{max-width:85%;padding:11px 16px;border-radius:22px 22px 6px 22px;background:#fff;color:#000;font-weight:600}
+.who{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.bubble code,.bubble pre{background:#141416;border-radius:8px;font-size:14px}
+.bubble code{padding:2px 5px}
+.bubble pre{padding:12px;overflow-x:auto;white-space:pre}
+.tools{display:flex;gap:18px;padding-top:8px}
+.tools button{font-size:13px;font-weight:600;color:var(--muted)}
+#typing{display:none;gap:6px;padding:26px 0 8px;animation:fade .3s}
+#typing i{width:7px;height:7px;border-radius:50%;background:#fff;animation:dot 1.2s ease-in-out infinite}
+#typing i:nth-child(2){animation-delay:.18s}
+#typing i:nth-child(3){animation-delay:.36s}
+.busy #typing{display:flex}
+.busy .orb,.listening .orb,.speaking .orb{animation-duration:1.1s}
+footer{padding:8px 12px calc(34px + env(safe-area-inset-bottom))}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:26px;padding:8px;transition:border-color .25s}
+.box:focus-within{border-color:#66666c}
+textarea{display:block;width:100%;resize:none;outline:0;height:42px;max-height:120px;padding:8px 10px}
+.row{display:flex;align-items:center;gap:6px}
+.picker{position:relative;margin-right:auto}
+#model{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:20px;font-size:13px;font-weight:700;border:1px solid var(--line)}
+#model svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.5;transition:transform .25s var(--ease)}
+#model[aria-expanded=true] svg{transform:rotate(180deg)}
+#modelName{animation:up .3s var(--ease)}
+.menu{position:absolute;left:0;bottom:calc(100% + 10px);width:250px;padding:6px;background:#111113;border:1px solid var(--line);border-radius:20px;z-index:5;opacity:0;visibility:hidden;transform:translateY(8px) scale(.97);transform-origin:bottom left;transition:opacity .22s,transform .22s var(--ease),visibility .22s}
+.menu.open{opacity:1;visibility:visible;transform:none}
+.menu button{display:block;width:100%;text-align:left;padding:10px 14px;border-radius:15px;font-size:14px;font-weight:700;line-height:1.4}
+.menu small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.menu [aria-checked=true]{background:#fff;color:#000}
+.menu [aria-checked=true] small{color:#48484d}
+.round{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}
+.round svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#send{background:#fff;color:#000}
+#send:disabled{background:#222225;color:#6d6d73}
+#send.stop svg{display:none}
+#send.stop::after{content:"";width:13px;height:13px;border-radius:3px;background:#000}
+@keyframes fade{from{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(12px)}}
+@keyframes breathe{from{transform:scale(.95);opacity:.85}to{transform:scale(1.03);opacity:1}}
+@keyframes dot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+.perf *{animation:none!important;transition:none!important}
+.perf header{flex-wrap:wrap}
+@media(max-height:700px){#empty .orb{width:68px;height:68px}h2{font-size:26px}.chip{padding:10px 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
-<h1>Optical Assist</h1>
-<p id="status">AI Assistant</p>
-
-<div id="chat">Welcome to Optical Assist!</div>
-
-<input id="message" placeholder="Ask me something..." />
-<button onclick="sendMessage()">Send</button>
-<button onclick="startVoice()">🎤</button>
-
+<div class="app" id="app">
+<header>
+  <span class="orb" aria-hidden="true"></span>
+  <div class="title"><h1>Optical Assist</h1><div id="status" aria-live="polite">Ready</div></div>
+  <button class="pill" id="voice" aria-pressed="false">Voice off</button>
+  <button class="pill" id="exitPerf" hidden>Exit performance mode</button>
+  <button class="pill" id="clear">New chat</button>
+</header>
+<main id="main">
+  <div id="empty">
+    <span class="orb" aria-hidden="true"></span>
+    <h2 id="hello">What can I help you with?</h2>
+    <button class="chip">Explain something to me in simple words</button>
+    <button class="chip">Help me write a message</button>
+    <button class="chip">Give me a fun project idea</button>
+  </div>
+  <div id="chat"></div>
+  <div id="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+</main>
+<footer>
+  <div class="box">
+    <textarea id="input" rows="1" placeholder="Message Optical Assist" aria-label="Message"></textarea>
+    <div class="row">
+      <div class="picker">
+        <button id="model" aria-haspopup="menu" aria-expanded="false"><span id="modelName"></span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 8l4-4 4 4"/></svg></button>
+        <div class="menu" id="menu" role="menu">
+          <button role="menuitemradio" data-id="gemini-3.8-flash" data-name="Gemini 3.8 Flash">Gemini 3.8 Flash<small>Smarter, for harder questions</small></button>
+          <button role="menuitemradio" data-id="gemini-3.5-flash-lite" data-name="Gemini 3.5 Flash-Lite">Gemini 3.5 Flash-Lite<small>Faster, for quick everyday help</small></button>
+        </div>
+      </div>
+      <button class="round" id="mic" aria-label="Speak"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
+      <button class="round" id="send" aria-label="Send" disabled><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    </div>
+  </div>
+</footer>
+</div>
 <script>
-const WORKER_URL =
-"https://cool-disk-8247.rblx-acc-archive.workers.dev";
+const URL_ = "https://cool-disk-8247.rblx-acc-archive.workers.dev";
+const AWAY_MS = 30000; // away this long = new chat
+const $ = id => document.getElementById(id);
+const input = $("input"), chat = $("chat"), main = $("main"), sendBtn = $("send"), clearBtn = $("clear"), modelBtn = $("model"), menu = $("menu");
+const options = [...menu.children];
+const canSpeak = "speechSynthesis" in window;
+let msgs = [], busy = false, voice = false, run = 0, ctrl, rec, utter, armTimer, leftAt = 0, model = options[0];
 
-async function sendMessage() {
-  const input = document.getElementById("message");
-  const chat = document.getElementById("chat");
-  const status = document.getElementById("status");
-
-  const t = input.value.trim();
-  if (!t) return;
-
-  chat.innerHTML += "<p><b>You:</b> " + escapeHTML(t) + "</p>";
-  input.value = "";
-  status.textContent = "Thinking...";
-
-  try {
-    const r = await fetch(WORKER_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ message: t })
+function state(text, cls = ""){ $("status").textContent = text; $("app").className = "app " + cls; }
+function resize(){
+  input.style.height = "42px";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+  sendBtn.disabled = !busy && !input.value.trim();
+}
+function setBusy(on){
+  busy = on;
+  sendBtn.classList.toggle("stop", on);
+  sendBtn.setAttribute("aria-label", on ? "Stop" : "Send");
+  resize();
+}
+function setMenu(open){
+  menu.classList.toggle("open", open);
+  modelBtn.setAttribute("aria-expanded", open);
+}
+function setModel(id){
+  model = options.find(o => o.dataset.id === id) || options[0];
+  options.forEach(o => o.setAttribute("aria-checked", o === model));
+  const label = $("modelName").cloneNode();
+  label.textContent = model.dataset.name;
+  $("modelName").replaceWith(label); // restarts the fade
+  try{ localStorage.setItem("oa-model", model.dataset.id); }catch(e){}
+}
+function setPerf(on){
+  document.body.classList.toggle("perf", on);
+  $("exitPerf").hidden = !on;
+  try{ localStorage.setItem("oa-perf", on ? "1" : "0"); }catch(e){}
+}
+function scrollDown(top = main.scrollHeight){
+  const still = document.body.classList.contains("perf") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  main.scrollTo({top, behavior: still ? "auto" : "smooth"});
+}
+function format(t){
+  const esc = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return esc.split("```").map((p,i) => i % 2
+    ? "<pre>" + p.replace(/^\w*\n/,"") + "</pre>"
+    : p.replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/`([^`\n]+)`/g,"<code>$1</code>")
+       .replace(/^#+ (.+)$/gm,"<b>$1</b>").replace(/^\s*[*-] /gm,"• ")).join("");
+}
+function tool(parent, label, fn){
+  const b = document.createElement("button");
+  b.textContent = label; b.onclick = () => fn(b); parent.appendChild(b);
+}
+async function copy(text, btn){
+  let ok = true;
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const a = document.createElement("textarea"); a.value = text;
+    document.body.appendChild(a); a.select();
+    ok = document.execCommand("copy"); a.remove();
+  }
+  btn.textContent = ok ? "Copied ✓" : "Couldn’t copy";
+  setTimeout(() => btn.textContent = "Copy", 1500);
+}
+function add(text, who, by){
+  $("empty").style.display = "none";
+  const m = document.createElement("div"); m.className = "msg " + who;
+  if (by) { const n = document.createElement("div"); n.className = "who"; n.textContent = by; m.appendChild(n); }
+  const b = document.createElement("div"); b.className = "bubble";
+  if (who === "ai") b.innerHTML = format(text); else b.textContent = text;
+  m.appendChild(b);
+  if (who === "ai") {
+    const t = document.createElement("div"); t.className = "tools";
+    tool(t, "Copy", btn => copy(text, btn));
+    if (canSpeak) tool(t, "Read aloud", () => {
+      if (speechSynthesis.speaking) { speechSynthesis.cancel(); if (!busy) state("Ready"); }
+      else speak(text);
     });
-
-    const d = await r.json();
-
-    if (!r.ok) {
-      throw new Error(d.reply || "Server error " + r.status);
-    }
-
-    const reply = d.reply || "No AI reply received.";
-
-    chat.innerHTML +=
-      "<p><b>Optical Assist:</b> " + escapeHTML(reply) + "</p>";
-
-    status.textContent = "Connected";
-
-    speechSynthesis.speak(
-      new SpeechSynthesisUtterance(reply)
-    );
-
-  } catch (e) {
-    chat.innerHTML +=
-      "<p><b>Error:</b> " + escapeHTML(e.message) + "</p>";
-
-    status.textContent = "Connection problem";
+    m.appendChild(t);
+  }
+  chat.appendChild(m);
+  while (chat.children.length > 40) chat.firstChild.remove();
+  scrollDown(who === "ai" ? m.offsetTop - main.offsetTop - 8 : main.scrollHeight);
+  return m;
+}
+function speak(text){
+  if (!canSpeak) return;
+  speechSynthesis.cancel();
+  const s = utter = new SpeechSynthesisUtterance(text.replace(/[*#`]/g,""));
+  s.onstart = () => { if (!busy) state("Speaking", "speaking"); };
+  s.onend = s.onerror = () => { if (utter === s && !busy) state("Ready"); };
+  speechSynthesis.speak(s);
+}
+function fail(message, i){
+  const m = add(message, "ai"); m.classList.add("failed");
+  const t = m.querySelector(".tools"); t.textContent = "";
+  tool(t, "Try again", () => { if (!busy) { m.remove(); ask(i); } });
+}
+async function ask(i){
+  const text = msgs[i].text, id = ++run, used = model.dataset;
+  setBusy(true); state("Thinking", "busy"); scrollDown();
+  ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 60000);
+  const past = msgs.slice(Math.max(0, i - 8), i).map(h => (h.who === "user" ? "User: " : "Assistant: ") + h.text.slice(0,800)).join("\n");
+  const message = past ? "Earlier conversation:\n" + past + "\n\nReply to the user's new message:\n" + text : text;
+  try{
+    const r = await fetch(URL_, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({message, model:used.id}), signal:ctrl.signal});
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok || !data.reply) throw new Error(data.reply || "Server error " + r.status);
+    if (id !== run) return;
+    msgs.push({who:"ai", text:data.reply});
+    setBusy(false); state("Ready");
+    add(data.reply, "ai", used.name);
+    if (voice) speak(data.reply);
+  }catch(e){
+    if (id !== run) return;
+    setBusy(false); state("Not connected");
+    fail(!navigator.onLine ? "You’re offline. Reconnect and try again."
+      : e.name === "AbortError" ? "The reply took too long. Check your connection."
+      : "Couldn’t get a reply. " + e.message, i);
+  }finally{
+    clearTimeout(timer);
   }
 }
-
-function escapeHTML(text) {
-  return String(text).replace(/[&<>"']/g, function(c) {
-    return {
-      "&": "&amp;",
-      "<": "&lt;",
-      ">": "&gt;",
-      '"': "&quot;",
-      "'": "&#39;"
-    }[c];
-  });
+function stopReply(){
+  const i = msgs.map(m => m.who).lastIndexOf("user");
+  run++; ctrl.abort(); setBusy(false); state("Ready");
+  fail("Stopped.", i);
 }
-
-function startVoice() {
-  const SpeechRecognition =
-    window.SpeechRecognition ||
-    window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    document.getElementById("status").textContent =
-      "Voice input is not supported on this device.";
+function send(text = input.value){
+  text = text.trim();
+  if (text.toLowerCase() === "/performance-mode") {
+    input.value = ""; resize(); setPerf(true);
     return;
   }
-
-  const recognition = new SpeechRecognition();
-  recognition.lang = "en-US";
-
-  recognition.onresult = function(event) {
-    document.getElementById("message").value =
-      event.results[0][0].transcript;
-    sendMessage();
-  };
-
-  recognition.onerror = function() {
-    document.getElementById("status").textContent =
-      "Microphone error";
-  };
-
-  recognition.start();
+  if (!text || busy) return;
+  input.value = "";
+  if (navigator.vibrate) navigator.vibrate(10);
+  chat.querySelectorAll(".failed").forEach(m => m.remove());
+  msgs.push({who:"user", text});
+  add(text, "user");
+  ask(msgs.length - 1);
 }
-</script>
+function greet(){
+  const h = new Date().getHours();
+  $("hello").textContent = (h < 12 ? "Good morning." : h < 18 ? "Good afternoon." : "Good evening.") + " How can I help?";
+}
+function newChat(){
+  run++;
+  if (ctrl) ctrl.abort();
+  if (rec) rec.abort();
+  if (canSpeak) speechSynthesis.cancel();
+  clearTimeout(armTimer); clearBtn.textContent = "New chat";
+  msgs = []; chat.textContent = ""; input.value = ""; $("empty").style.display = "";
+  setMenu(false); main.scrollTop = 0; greet(); setBusy(false); state("Ready");
+}
 
+modelBtn.onclick = () => setMenu(!menu.classList.contains("open"));
+options.forEach(o => o.onclick = () => { setModel(o.dataset.id); setMenu(false); });
+document.addEventListener("click", e => { if (!e.target.closest(".picker")) setMenu(false); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+input.oninput = resize;
+input.onfocus = () => setMenu(false);
+input.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+sendBtn.onclick = () => busy && input.value.trim().toLowerCase() !== "/performance-mode" ? stopReply() : send();
+$("exitPerf").onclick = () => setPerf(false);
+document.querySelectorAll(".chip").forEach(c => c.onclick = () => send(c.textContent));
+$("voice").onclick = () => {
+  if (!canSpeak) return state("This app can’t read aloud");
+  voice = !voice;
+  $("voice").textContent = voice ? "Voice on" : "Voice off";
+  $("voice").setAttribute("aria-pressed", voice);
+  if (!voice) { speechSynthesis.cancel(); if (!busy) state("Ready"); }
+};
+clearBtn.onclick = () => {
+  if (clearBtn.textContent === "Tap to erase" || !msgs.length) return newChat();
+  clearBtn.textContent = "Tap to erase";
+  armTimer = setTimeout(() => clearBtn.textContent = "New chat", 3000);
+};
+function useKeyboardMic(){ input.focus(); state("Tap the mic on your keyboard"); }
+$("mic").onclick = () => {
+  if (rec) return rec.stop();
+  if (busy) return;
+  const R = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!R) return useKeyboardMic();
+  try{
+    if (canSpeak) speechSynthesis.cancel();
+    rec = new R();
+    rec.onresult = e => send(e.results[0][0].transcript);
+    rec.onerror = e => {
+      if (e.error === "no-speech") state("Didn’t hear anything");
+      else if (e.error !== "aborted") useKeyboardMic();
+    };
+    rec.onend = () => { rec = null; if ($("status").textContent === "Listening") state("Ready"); };
+    rec.start(); state("Listening", "listening");
+  }catch(e){ rec = null; useKeyboardMic(); }
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) leftAt = Date.now();
+  else if (leftAt && Date.now() - leftAt >= AWAY_MS) newChat();
+});
+greet();
+let saved, perf;
+try{
+  localStorage.removeItem("oa");
+  saved = localStorage.getItem("oa-model");
+  perf = localStorage.getItem("oa-perf") === "1";
+}catch(e){}
+setModel(saved);
+setPerf(!!perf);
+</script>
 </body>
 </html>
